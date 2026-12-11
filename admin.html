@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administration · Nin-tage</title>
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/dynamic.css">
+</head>
+<body>
+<div class="site-shell" id="app-container">
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">N</span>
+      <span class="brand-name">NIN-TAGE</span>
+      <span class="brand-dot">.GITHUB</span>
+    </a>
+    <nav class="platform-nav" aria-label="Plateformes">
+      <a class="platform-btn" href="index.html">TOUT</a>
+      <a class="platform-btn" href="index.html?platform=NES">NES</a>
+      <a class="platform-btn" href="index.html?platform=Game+Boy">GB</a>
+      <a class="platform-btn" href="index.html?platform=Game+Boy+Color">GBC</a>
+      <a class="platform-btn" href="index.html?platform=Super+Nintendo">SNES</a>
+      <a class="platform-btn" href="index.html?platform=Nintendo+64">N64</a>
+      <a class="platform-btn" href="index.html?platform=PlayStation+1">PS1</a>
+    </nav>
+    <div class="account-zone">
+      <div class="user-zone" id="userZone">
+        <a class="tiny-btn" href="login.html">Connexion</a>
+        <a class="tiny-btn" href="login.html?mode=register">Inscription</a>
+      </div>
+    </div>
+  </header>
+  <div class="ticker">
+    <span class="ticker-label">ARCADE LIVE</span>
+    <div class="ticker-track">Nin-tage · Front-end GitHub Pages connecté à la base communautaire · Jouez directement dans votre navigateur !</div>
+  </div>
+  <main class="dynamic-main">
+    <div id="adminFlash" class="flash" hidden></div>
+
+    <section class="panel">
+      <h1>Administration Nin-tage</h1>
+      <p>Ajoute de nouveaux jeux en pointant vers des ROMs hébergées sur ton dépôt GitHub (jusqu’à 100 Mo par fichier, idéal pour la Nintendo 64) ou sur InfinityFree.</p>
+
+      <h2>Ajouter un jeu</h2>
+      <form id="createGameForm">
+        <div class="two-col">
+          <div class="field">
+            <label for="new_title">Titre</label>
+            <input id="new_title" maxlength="160" required>
+          </div>
+          <div class="field">
+            <label for="new_platform">Plateforme</label>
+            <select id="new_platform" required>
+              <option value="NES">NES</option>
+              <option value="Game Boy">Game Boy</option>
+              <option value="Game Boy Color">Game Boy Color</option>
+              <option value="Super Nintendo">Super Nintendo</option>
+              <option value="Nintendo 64">Nintendo 64</option>
+              <option value="PlayStation 1">PlayStation 1</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="field">
+            <label for="new_rom_path">Chemin ou URL de la ROM (ex: roms/zelda64.z64 ou https://...)</label>
+            <input id="new_rom_path" required placeholder="roms/mon-jeu.z64">
+          </div>
+          <div class="field">
+            <label for="new_thumb_path">Chemin ou URL de la miniature (optionnel)</label>
+            <input id="new_thumb_path" placeholder="assets/images/games/mon-jeu.png">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="new_manual_url">URL ou chemin du manuel PDF (optionnel)</label>
+          <input id="new_manual_url" placeholder="manuals/notice.pdf ou https://...">
+        </div>
+
+        <div class="field">
+          <label>Tags (16 maximum)</label>
+          <div class="admin-tags-box" id="createTagsBox"></div>
+        </div>
+
+        <div class="field">
+          <label for="new_desc">Description (Markdown simplifié)</label>
+          <textarea id="new_desc" placeholder="# Présentation&#10;Description du jeu..."></textarea>
+        </div>
+
+        <button class="btn" type="submit">Ajouter le jeu</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Jeux existants</h2>
+      <div id="adminGamesTable"><p class="muted">Chargement…</p></div>
+    </section>
+
+    <section class="panel">
+      <h2>Gestion des membres</h2>
+      <div id="adminUsersTable"><p class="muted">Chargement…</p></div>
+    </section>
+  </main>
+  <footer class="dynamic-footer">Nin-tage · Projet communautaire rétro · Respectez les droits d’auteur des jeux et manuels.</footer>
+</div>
+
+<script src="assets/js/api-client.js"></script>
+<script>
+(() => {
+  const currentUser = NintageAPI.getUser();
+  if (!currentUser || currentUser.role !== 'admin') {
+    location.href = 'index.html';
+    return;
+  }
+
+  const flashEl = document.getElementById('adminFlash');
+  function showFlash(msg, type = 'success') {
+    flashEl.textContent = msg;
+    flashEl.className = `flash ${type}`;
+    flashEl.hidden = false;
+  }
+
+  async function loadAdminData() {
+    try {
+      const [cat, usr] = await Promise.all([
+        NintageAPI.get('catalog'),
+        NintageAPI.get('admin_users')
+      ]);
+
+      document.getElementById('createTagsBox').innerHTML = (cat.all_tags || []).map(t => `
+        <label class="admin-tag-option">
+          <input type="checkbox" name="create_tags[]" value="${t.id}">
+          <span>${NintageAPI.escapeHtml(t.name)}</span>
+        </label>
+      `).join('');
+
+      document.getElementById('adminGamesTable').innerHTML = `<div class="table-wrap"><table>
+        <thead><tr><th>ID</th><th>Titre</th><th>Plateforme</th><th>Actions</th></tr></thead>
+        <tbody>${
+          (cat.games || []).map(g => `
+            <tr>
+              <td>${g.id}</td>
+              <td><a href="game.html?id=${g.id}">${NintageAPI.escapeHtml(g.title)}</a></td>
+              <td>${NintageAPI.escapeHtml(g.platform)}</td>
+              <td>
+                <a class="btn" href="game.html?id=${g.id}">Éditer</a>
+                <button class="btn danger delete-game-btn" type="button" data-id="${g.id}" data-title="${NintageAPI.escapeHtml(g.title)}">Supprimer</button>
+              </td>
+            </tr>
+          `).join('')
+        }</tbody>
+      </table></div>`;
+
+      document.querySelectorAll('.delete-game-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!confirm(`Supprimer définitivement « ${btn.dataset.title} » ?`)) return;
+          try {
+            await NintageAPI.post('admin_delete_game', { game_id: Number(btn.dataset.id) });
+            showFlash('Jeu supprimé.', 'success');
+            loadAdminData();
+          } catch (err) {
+            showFlash(err.message, 'error');
+          }
+        });
+      });
+
+      const roles = ['utilisateur', 'limite', 'admin'];
+      document.getElementById('adminUsersTable').innerHTML = `<div class="table-wrap"><table>
+        <thead><tr><th>ID</th><th>Pseudo</th><th>E-mail</th><th>Grade</th><th>Action</th></tr></thead>
+        <tbody>${
+          (usr.users || []).map(u => {
+            const isSelf = Number(u.id) === Number(currentUser.id);
+            const control = isSelf ? 'Compte connecté' : `
+              <select class="role-select" data-uid="${u.id}">
+                ${roles.map(r => `<option value="${r}" ${u.role === r ? 'selected' : ''}>${r}</option>`).join('')}
+              </select>
+              <button class="btn save-role-btn" type="button" data-uid="${u.id}">Modifier</button>
+            `;
+            return `<tr>
+              <td>${u.id}</td>
+              <td>${NintageAPI.escapeHtml(u.username)}</td>
+              <td>${NintageAPI.escapeHtml(u.email)}</td>
+              <td>${NintageAPI.escapeHtml(u.role)}</td>
+              <td>${control}</td>
+            </tr>`;
+          }).join('')
+        }</tbody>
+      </table></div>`;
+
+      document.querySelectorAll('.save-role-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const uid = Number(btn.dataset.uid);
+          const sel = document.querySelector(`.role-select[data-uid="${uid}"]`);
+          try {
+            await NintageAPI.post('admin_set_role', { user_id: uid, role: sel.value });
+            showFlash('Grade utilisateur mis à jour.', 'success');
+            loadAdminData();
+          } catch (err) {
+            showFlash(err.message, 'error');
+          }
+        });
+      });
+    } catch (err) {
+      showFlash(err.message, 'error');
+    }
+  }
+
+  document.getElementById('createGameForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const tags = [...document.querySelectorAll('input[name="create_tags[]"]:checked')].map(cb => Number(cb.value));
+    try {
+      await NintageAPI.post('admin_create_game', {
+        title: document.getElementById('new_title').value.trim(),
+        platform: document.getElementById('new_platform').value,
+        rom_path: document.getElementById('new_rom_path').value.trim(),
+        thumbnail_path: document.getElementById('new_thumb_path').value.trim(),
+        manual_url: document.getElementById('new_manual_url').value.trim(),
+        description_markdown: document.getElementById('new_desc').value,
+        tags
+      });
+      e.target.reset();
+      showFlash('Jeu ajouté avec succès !', 'success');
+      loadAdminData();
+    } catch (err) {
+      showFlash(err.message, 'error');
+    }
+  });
+
+  loadAdminData();
+})();
+</script>
+</body>
+</html>

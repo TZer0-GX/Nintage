@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bibliothèque · Nin-tage</title>
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/dynamic.css">
+</head>
+<body>
+<div class="site-shell" id="app-container">
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">N</span>
+      <span class="brand-name">NIN-TAGE</span>
+      <span class="brand-dot">.GITHUB</span>
+    </a>
+    <nav class="platform-nav" aria-label="Plateformes">
+      <a class="platform-btn" href="index.html">TOUT</a>
+      <a class="platform-btn" href="index.html?platform=NES">NES</a>
+      <a class="platform-btn" href="index.html?platform=Game+Boy">GB</a>
+      <a class="platform-btn" href="index.html?platform=Game+Boy+Color">GBC</a>
+      <a class="platform-btn" href="index.html?platform=Super+Nintendo">SNES</a>
+      <a class="platform-btn" href="index.html?platform=Nintendo+64">N64</a>
+      <a class="platform-btn" href="index.html?platform=PlayStation+1">PS1</a>
+    </nav>
+    <div class="account-zone">
+      <div class="user-zone" id="userZone">
+        <a class="tiny-btn" href="login.html">Connexion</a>
+        <a class="tiny-btn" href="login.html?mode=register">Inscription</a>
+      </div>
+    </div>
+  </header>
+  <div class="ticker">
+    <span class="ticker-label">ARCADE LIVE</span>
+    <div class="ticker-track">Nin-tage · Front-end GitHub Pages connecté à la base communautaire · Jouez directement dans votre navigateur !</div>
+  </div>
+  <main class="dynamic-main">
+    <div id="globalFlash" class="flash" hidden></div>
+
+    <section class="panel">
+      <h1>Bibliothèque Nin-tage</h1>
+      <p>La salle d’arcade rétro, sans la pièce de 10 francs coincée dans la machine.</p>
+      <form id="searchForm" class="two-col">
+        <div class="field">
+          <label for="q">Rechercher un jeu</label>
+          <input id="q" name="q" placeholder="Titre du jeu">
+        </div>
+        <div class="field">
+          <label for="platform">Plateforme</label>
+          <select id="platform" name="platform">
+            <option value="">Toutes les plateformes</option>
+            <option value="NES">NES</option>
+            <option value="Game Boy">Game Boy</option>
+            <option value="Game Boy Color">Game Boy Color</option>
+            <option value="Super Nintendo">Super Nintendo</option>
+            <option value="Nintendo 64">Nintendo 64</option>
+            <option value="PlayStation 1">PlayStation 1</option>
+          </select>
+        </div>
+        <div>
+          <button class="btn" type="submit">Rechercher</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel top-rated-panel">
+      <div class="top-rated-heading">
+        <div class="top-rated-title">
+          <span class="top-rated-icon" aria-hidden="true">★</span>
+          <h2>Jeux les mieux notés</h2>
+        </div>
+        <div class="top-filter">
+          <label for="top_platform">Système</label>
+          <select id="top_platform" name="top_platform">
+            <option value="">Tous les systèmes</option>
+            <option value="NES">NES</option>
+            <option value="Game Boy">Game Boy</option>
+            <option value="Game Boy Color">Game Boy Color</option>
+            <option value="Super Nintendo">Super Nintendo</option>
+            <option value="Nintendo 64">Nintendo 64</option>
+            <option value="PlayStation 1">PlayStation 1</option>
+          </select>
+        </div>
+      </div>
+      <div class="top-rated-body" id="topRatedBody">
+        <p class="top-rated-empty">Chargement du classement…</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 id="catalogHeading">Les jeux</h2>
+      <p id="clearTagWrap" hidden><a class="btn" href="index.html">Afficher toute la bibliothèque</a></p>
+      <div id="gamesContainer">
+        <p>Chargement de la bibliothèque depuis la base de données…</p>
+      </div>
+    </section>
+
+    <section id="about" class="panel">
+      <h2>À propos</h2>
+      <p>Nin-tage est un catalogue communautaire de jeux rétro hébergé sur GitHub Pages et relié à sa base MySQL. Les ROMs et documents doivent être ajoutés uniquement si tu as le droit de les héberger et de les distribuer.</p>
+    </section>
+  </main>
+  <footer class="dynamic-footer">Nin-tage · Projet communautaire rétro · Respectez les droits d’auteur des jeux et manuels.</footer>
+</div>
+
+<script src="assets/js/api-client.js"></script>
+<script>
+(() => {
+  const params = new URLSearchParams(location.search);
+  const qInput = document.getElementById('q');
+  const platformSelect = document.getElementById('platform');
+  const topPlatformSelect = document.getElementById('top_platform');
+  const topRatedBody = document.getElementById('topRatedBody');
+  const gamesContainer = document.getElementById('gamesContainer');
+  const catalogHeading = document.getElementById('catalogHeading');
+  const clearTagWrap = document.getElementById('clearTagWrap');
+
+  let state = {
+    q: params.get('q') || '',
+    platform: params.get('platform') || '',
+    tag: params.get('tag') || '',
+    top_platform: params.get('top_platform') || ''
+  };
+
+  qInput.value = state.q;
+  platformSelect.value = state.platform;
+  topPlatformSelect.value = state.top_platform;
+
+  async function loadCatalog() {
+    try {
+      const data = await NintageAPI.get('catalog', state);
+
+      // Classement Top 5
+      if (!data.top_games || !data.top_games.length) {
+        topRatedBody.innerHTML = '<p class="top-rated-empty">Aucune note pour ce système pour le moment. Les premiers votes feront apparaître le classement.</p>';
+      } else {
+        const items = data.top_games.map((tg, rank) => {
+          const thumb = tg.thumbnail_path
+            ? `<img loading="lazy" src="${NintageAPI.escapeHtml(NintageAPI.resolveMediaUrl(tg.thumbnail_path))}" alt="Miniature de ${NintageAPI.escapeHtml(tg.title)}">`
+            : `<span class="top-rated-no-cover">Aucune miniature</span>`;
+          const pct = Math.round((parseFloat(tg.average_rating) / 5) * 100);
+          const votes = parseInt(tg.rating_count, 10);
+          return `
+            <li class="top-rated-item">
+              <a class="top-rated-cover" href="game.html?id=${tg.id}" aria-label="Voir ${NintageAPI.escapeHtml(tg.title)}">
+                ${thumb}
+                <span class="top-rank">#${rank + 1}</span>
+              </a>
+              <div class="top-rated-info">
+                <a class="top-rated-game-title" href="game.html?id=${tg.id}">${NintageAPI.escapeHtml(tg.title)}</a>
+                <small>${pct}% · ${votes} vote${votes > 1 ? 's' : ''}</small>
+              </div>
+            </li>
+          `;
+        }).join('');
+        topRatedBody.innerHTML = `<ol class="top-rated-list">${items}</ol>`;
+      }
+
+      // Titre section & tag actif
+      if (data.active_tag) {
+        catalogHeading.textContent = `Les jeux : ${data.active_tag.name}`;
+        clearTagWrap.hidden = false;
+      } else {
+        catalogHeading.textContent = 'Les jeux';
+        clearTagWrap.hidden = true;
+      }
+
+      // Grille des jeux
+      if (!data.games || !data.games.length) {
+        gamesContainer.innerHTML = '<p>Aucun jeu trouvé pour ces critères.</p>';
+      } else {
+        const cards = data.games.map(g => {
+          const thumbUrl = NintageAPI.resolveMediaUrl(g.thumbnail_path || 'assets/images/games/mega-man-ii.svg');
+          const tagsHtml = (g.tags || []).map(ct =>
+            `<a class="tag ${NintageAPI.tagClass(ct.slug)}" href="index.html?tag=${encodeURIComponent(ct.slug)}">${NintageAPI.escapeHtml(ct.name)}</a>`
+          ).join('');
+          return `
+            <article class="game-card">
+              <a class="game-card-main" href="game.html?id=${g.id}">
+                <img loading="lazy" src="${NintageAPI.escapeHtml(thumbUrl)}" alt="Miniature de ${NintageAPI.escapeHtml(g.title)}">
+                <h3>${NintageAPI.escapeHtml(g.title)}</h3>
+              </a>
+              <p class="game-platform-label">${NintageAPI.escapeHtml(g.platform)}</p>
+              <div class="tag-row">${tagsHtml}</div>
+            </article>
+          `;
+        }).join('');
+        gamesContainer.innerHTML = `<div class="game-grid">${cards}</div>`;
+      }
+    } catch (err) {
+      gamesContainer.innerHTML = `<div class="flash error">${NintageAPI.escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  document.getElementById('searchForm').addEventListener('submit', e => {
+    e.preventDefault();
+    state.q = qInput.value.trim();
+    state.platform = platformSelect.value;
+    loadCatalog();
+  });
+
+  topPlatformSelect.addEventListener('change', () => {
+    state.top_platform = topPlatformSelect.value;
+    loadCatalog();
+  });
+
+  loadCatalog();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion / Inscription · Nin-tage</title>
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/dynamic.css">
+</head>
+<body>
+<div class="site-shell" id="app-container">
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">N</span>
+      <span class="brand-name">NIN-TAGE</span>
+      <span class="brand-dot">.GITHUB</span>
+    </a>
+    <nav class="platform-nav" aria-label="Plateformes">
+      <a class="platform-btn" href="index.html">TOUT</a>
+      <a class="platform-btn" href="index.html?platform=NES">NES</a>
+      <a class="platform-btn" href="index.html?platform=Game+Boy">GB</a>
+      <a class="platform-btn" href="index.html?platform=Game+Boy+Color">GBC</a>
+      <a class="platform-btn" href="index.html?platform=Super+Nintendo">SNES</a>
+      <a class="platform-btn" href="index.html?platform=Nintendo+64">N64</a>
+      <a class="platform-btn" href="index.html?platform=PlayStation+1">PS1</a>
+    </nav>
+    <div class="account-zone">
+      <div class="user-zone" id="userZone">
+        <a class="tiny-btn" href="login.html">Connexion</a>
+        <a class="tiny-btn" href="login.html?mode=register">Inscription</a>
+      </div>
+    </div>
+  </header>
+  <div class="ticker">
+    <span class="ticker-label">ARCADE LIVE</span>
+    <div class="ticker-track">Nin-tage · Front-end GitHub Pages connecté à la base communautaire · Jouez directement dans votre navigateur !</div>
+  </div>
+  <main class="dynamic-main">
+    <div id="authFlash" class="flash" hidden></div>
+
+    <section class="panel" id="loginPanel">
+      <h1>Connexion</h1>
+      <form id="loginForm">
+        <div class="field">
+          <label for="login_username">Pseudo</label>
+          <input id="login_username" maxlength="15" required autocomplete="username">
+        </div>
+        <div class="field">
+          <label for="login_password">Mot de passe</label>
+          <input id="login_password" type="password" required autocomplete="current-password">
+        </div>
+        <button class="btn" type="submit">Se connecter</button>
+      </form>
+      <p>Pas encore de compte ? <a href="#" id="switchToRegister">Créer un compte</a></p>
+    </section>
+
+    <section class="panel" id="registerPanel" hidden>
+      <h1>Créer un compte</h1>
+      <p>Aucun e-mail de validation n’est envoyé.</p>
+      <form id="registerForm">
+        <div class="field">
+          <label for="reg_username">Pseudo (15 caractères maximum)</label>
+          <input id="reg_username" maxlength="15" required autocomplete="username">
+        </div>
+        <div class="field">
+          <label for="reg_email">Adresse e-mail</label>
+          <input id="reg_email" type="email" maxlength="254" required autocomplete="email">
+        </div>
+        <div class="field">
+          <label for="reg_password">Mot de passe</label>
+          <input id="reg_password" type="password" required autocomplete="new-password">
+        </div>
+        <div class="field">
+          <label for="reg_password_confirm">Confirmer le mot de passe</label>
+          <input id="reg_password_confirm" type="password" required autocomplete="new-password">
+        </div>
+        <button class="btn" type="submit">Créer mon compte</button>
+      </form>
+      <p>Déjà inscrit ? <a href="#" id="switchToLogin">Connexion</a></p>
+    </section>
+  </main>
+  <footer class="dynamic-footer">Nin-tage · Projet communautaire rétro · Respectez les droits d’auteur des jeux et manuels.</footer>
+</div>
+
+<script src="assets/js/api-client.js"></script>
+<script>
+(() => {
+  if (NintageAPI.getUser()) {
+    location.href = 'account.html';
+    return;
+  }
+
+  const loginPanel = document.getElementById('loginPanel');
+  const registerPanel = document.getElementById('registerPanel');
+  const flashEl = document.getElementById('authFlash');
+
+  function showError(msg) {
+    flashEl.textContent = msg;
+    flashEl.className = 'flash error';
+    flashEl.hidden = false;
+  }
+
+  const mode = new URLSearchParams(location.search).get('mode');
+  if (mode === 'register') {
+    loginPanel.hidden = true;
+    registerPanel.hidden = false;
+  }
+
+  document.getElementById('switchToRegister').addEventListener('click', e => {
+    e.preventDefault();
+    loginPanel.hidden = true;
+    registerPanel.hidden = false;
+    flashEl.hidden = true;
+  });
+
+  document.getElementById('switchToLogin').addEventListener('click', e => {
+    e.preventDefault();
+    registerPanel.hidden = true;
+    loginPanel.hidden = false;
+    flashEl.hidden = true;
+  });
+
+  document.getElementById('loginForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    try {
+      const data = await NintageAPI.post('login', {
+        username: document.getElementById('login_username').value.trim(),
+        password: document.getElementById('login_password').value
+      });
+      NintageAPI.setSession(data.token, data.user);
+      location.href = 'account.html';
+    } catch (err) {
+      showError(err.message);
+    }
+  });
+
+  document.getElementById('registerForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const p1 = document.getElementById('reg_password').value;
+    const p2 = document.getElementById('reg_password_confirm').value;
+    if (p1 !== p2) {
+      showError('Les deux mots de passe ne correspondent pas.');
+      return;
+    }
+    try {
+      const data = await NintageAPI.post('register', {
+        username: document.getElementById('reg_username').value.trim(),
+        email: document.getElementById('reg_email').value.trim(),
+        password: p1
+      });
+      NintageAPI.setSession(data.token, data.user);
+      location.href = 'account.html';
+    } catch (err) {
+      showError(err.message);
+    }
+  });
+})();
+</script>
+</body>
+</html>

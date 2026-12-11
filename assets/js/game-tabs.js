@@ -1,7 +1,12 @@
 (() => {
   const tabs = [...document.querySelectorAll('[data-tab]')];
   const panels = [...document.querySelectorAll('[data-panel]')];
+  let currentTab = 'info';
+
   const activate = (name, focus = false) => {
+    const previousTab = currentTab;
+    currentTab = name;
+
     tabs.forEach(tab => {
       const active = tab.dataset.tab === name;
       tab.classList.toggle('is-active', active);
@@ -14,8 +19,15 @@
       panel.classList.toggle('is-active', active);
       panel.hidden = !active;
     });
-    if (name === 'play') window.dispatchEvent(new CustomEvent('nintage:emulator-tab-open'));
+
+    if (previousTab === 'play' && name !== 'play') {
+      window.dispatchEvent(new CustomEvent('nintage:emulator-tab-leave', { detail: { to: name } }));
+    }
+    if (name === 'play') {
+      window.dispatchEvent(new CustomEvent('nintage:emulator-tab-open'));
+    }
   };
+
   tabs.forEach((tab, index) => {
     tab.addEventListener('click', () => activate(tab.dataset.tab));
     tab.addEventListener('keydown', event => {
@@ -29,6 +41,7 @@
       activate(tabs[next].dataset.tab, true);
     });
   });
+
   const initial = new URLSearchParams(location.search).get('tab');
   if (tabs.some(tab => tab.dataset.tab === initial)) activate(initial);
 })();

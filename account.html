@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mon compte · Nin-tage</title>
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/dynamic.css">
+</head>
+<body>
+<div class="site-shell" id="app-container">
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">N</span>
+      <span class="brand-name">NIN-TAGE</span>
+      <span class="brand-dot">.GITHUB</span>
+    </a>
+    <nav class="platform-nav" aria-label="Plateformes">
+      <a class="platform-btn" href="index.html">TOUT</a>
+      <a class="platform-btn" href="index.html?platform=NES">NES</a>
+      <a class="platform-btn" href="index.html?platform=Game+Boy">GB</a>
+      <a class="platform-btn" href="index.html?platform=Game+Boy+Color">GBC</a>
+      <a class="platform-btn" href="index.html?platform=Super+Nintendo">SNES</a>
+      <a class="platform-btn" href="index.html?platform=Nintendo+64">N64</a>
+      <a class="platform-btn" href="index.html?platform=PlayStation+1">PS1</a>
+    </nav>
+    <div class="account-zone">
+      <div class="user-zone" id="userZone">
+        <a class="tiny-btn" href="login.html">Connexion</a>
+        <a class="tiny-btn" href="login.html?mode=register">Inscription</a>
+      </div>
+    </div>
+  </header>
+  <div class="ticker">
+    <span class="ticker-label">ARCADE LIVE</span>
+    <div class="ticker-track">Nin-tage · Front-end GitHub Pages connecté à la base communautaire · Jouez directement dans votre navigateur !</div>
+  </div>
+  <main class="dynamic-main">
+    <div id="accountFlash" class="flash" hidden></div>
+
+    <section class="panel">
+      <h1>Mon compte</h1>
+      <p id="accountSummary">Chargement du profil…</p>
+      <div class="admin-nav" id="accountAdminLink" hidden>
+        <a class="btn" href="admin.html">Accéder à l’administration</a>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Mes jeux favoris</h2>
+      <div id="favoritesList"><p class="muted">Chargement…</p></div>
+    </section>
+
+    <section class="panel">
+      <h2>Mes notes publiées</h2>
+      <div id="ratingsList"><p class="muted">Chargement…</p></div>
+    </section>
+  </main>
+  <footer class="dynamic-footer">Nin-tage · Projet communautaire rétro · Respectez les droits d’auteur des jeux et manuels.</footer>
+</div>
+
+<script src="assets/js/api-client.js"></script>
+<script>
+(() => {
+  if (!NintageAPI.getUser()) {
+    location.href = 'login.html';
+    return;
+  }
+
+  async function loadAccount() {
+    try {
+      const data = await NintageAPI.get('me');
+      const u = data.user;
+      NintageAPI.setSession(NintageAPI.getToken(), u);
+      NintageAPI.renderHeaderUserZone();
+
+      document.getElementById('accountSummary').innerHTML =
+        `Pseudo : <strong>${NintageAPI.escapeHtml(u.username)}</strong> · Grade : <strong>${NintageAPI.escapeHtml(u.role)}</strong> · E-mail : ${NintageAPI.escapeHtml(u.email)}`;
+
+      if (u.role === 'admin') {
+        document.getElementById('accountAdminLink').hidden = false;
+      }
+
+      const favBox = document.getElementById('favoritesList');
+      if (!data.favorites || !data.favorites.length) {
+        favBox.innerHTML = '<p class="muted">Aucun jeu favori pour le moment.</p>';
+      } else {
+        favBox.innerHTML = `<div class="game-grid">${
+          data.favorites.map(f => `
+            <article class="game-card">
+              <a class="game-card-main" href="game.html?id=${f.id}">
+                <img src="${NintageAPI.escapeHtml(NintageAPI.resolveMediaUrl(f.thumbnail_path || 'assets/images/games/mega-man-ii.svg'))}" alt="">
+                <h3>${NintageAPI.escapeHtml(f.title)}</h3>
+              </a>
+              <p class="game-platform-label">${NintageAPI.escapeHtml(f.platform)}</p>
+            </article>
+          `).join('')
+        }</div>`;
+      }
+
+      const ratBox = document.getElementById('ratingsList');
+      if (!data.ratings || !data.ratings.length) {
+        ratBox.innerHTML = '<p class="muted">Tu n’as encore noté aucun jeu.</p>';
+      } else {
+        ratBox.innerHTML = `<div class="table-wrap"><table>
+          <thead><tr><th>Jeu</th><th>Plateforme</th><th>Ta note</th><th>Modifiée le</th></tr></thead>
+          <tbody>${
+            data.ratings.map(r => `
+              <tr>
+                <td><a href="game.html?id=${r.game_id}">${NintageAPI.escapeHtml(r.title)}</a></td>
+                <td>${NintageAPI.escapeHtml(r.platform)}</td>
+                <td><strong>${Number(r.rating).toFixed(1).replace('.', ',')} / 5 ★</strong></td>
+                <td>${NintageAPI.escapeHtml(r.updated_at)}</td>
+              </tr>
+            `).join('')
+          }</tbody>
+        </table></div>`;
+      }
+    } catch (err) {
+      NintageAPI.clearSession();
+      location.href = 'login.html';
+    }
+  }
+
+  loadAccount();
+})();
+</script>
+</body>
+</html>

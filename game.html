@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fiche de jeu · Nin-tage</title>
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/dynamic.css">
+</head>
+<body>
+<div class="site-shell" id="app-container">
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">N</span>
+      <span class="brand-name">NIN-TAGE</span>
+      <span class="brand-dot">.GITHUB</span>
+    </a>
+    <nav class="platform-nav" aria-label="Plateformes">
+      <a class="platform-btn" href="index.html">TOUT</a>
+      <a class="platform-btn" href="index.html?platform=NES">NES</a>
+      <a class="platform-btn" href="index.html?platform=Game+Boy">GB</a>
+      <a class="platform-btn" href="index.html?platform=Game+Boy+Color">GBC</a>
+      <a class="platform-btn" href="index.html?platform=Super+Nintendo">SNES</a>
+      <a class="platform-btn" href="index.html?platform=Nintendo+64">N64</a>
+      <a class="platform-btn" href="index.html?platform=PlayStation+1">PS1</a>
+    </nav>
+    <div class="account-zone">
+      <div class="user-zone" id="userZone">
+        <a class="tiny-btn" href="login.html">Connexion</a>
+        <a class="tiny-btn" href="login.html?mode=register">Inscription</a>
+      </div>
+    </div>
+  </header>
+  <div class="ticker">
+    <span class="ticker-label">ARCADE LIVE</span>
+    <div class="ticker-track">Nin-tage · Front-end GitHub Pages connecté à la base communautaire · Jouez directement dans votre navigateur !</div>
+  </div>
+  <main class="dynamic-main">
+    <div id="gameFlash" class="flash" hidden></div>
+
+    <section class="game-page" id="gamePage">
+      <p class="game-back"><a href="index.html">← Retour à la bibliothèque</a></p>
+
+      <header class="game-page-heading">
+        <div>
+          <p class="eyebrow">NIN-TAGE // FICHE DE JEU</p>
+          <h1 id="gameTitle">Chargement…</h1>
+          <span class="game-platform-badge" id="gamePlatformBadge">—</span>
+        </div>
+        <img class="game-heading-thumb" id="gameHeadingThumb" hidden alt="">
+      </header>
+
+      <nav class="game-tabs" role="tablist" aria-label="Sections du jeu">
+        <button class="game-tab is-active" id="tab-info" type="button" role="tab" aria-selected="true" aria-controls="panel-info" data-tab="info">MANUEL &amp; DESCRIPTION</button>
+        <button class="game-tab" id="tab-play" type="button" role="tab" aria-selected="false" aria-controls="panel-play" data-tab="play">JOUER</button>
+        <button class="game-tab" id="tab-details" type="button" role="tab" aria-selected="false" aria-controls="panel-details" data-tab="details">DÉTAILS &amp; FAVORIS</button>
+      </nav>
+
+      <section class="game-tab-panel is-active" id="panel-info" role="tabpanel" aria-labelledby="tab-info" data-panel="info">
+        <div class="game-info-layout">
+          <aside class="game-cover-card" id="gameCoverCard">
+            <div class="no-cover">CHARGEMENT…</div>
+          </aside>
+          <div class="game-description-card">
+            <h2>Description</h2>
+            <div class="markdown-content" id="gameDescription">Chargement de la description…</div>
+          </div>
+          <aside class="recommendations-card">
+            <h2>À découvrir aussi</h2>
+            <div id="recommendationsList"><p class="muted">Chargement…</p></div>
+          </aside>
+        </div>
+
+        <div class="manual-card">
+          <div class="manual-heading">
+            <div><p class="eyebrow">DOCUMENTATION</p><h2>Manuel du jeu</h2></div>
+            <a class="btn" id="manualExternalBtn" hidden target="_blank" rel="noopener noreferrer">Ouvrir séparément ↗</a>
+          </div>
+          <div id="manualContainer"></div>
+        </div>
+
+        <div class="admin-quick-edit" id="adminQuickEdit" hidden>
+          <p class="eyebrow">OUTIL ADMINISTRATEUR</p>
+          <h2>Éditer la fiche du jeu (Description, Système, Manuel, ROM, Tags)</h2>
+          <form id="adminQuickEditForm">
+            <div class="two-col">
+              <div class="field">
+                <label for="edit_title">Titre du jeu</label>
+                <input id="edit_title" name="title" maxlength="160" required>
+              </div>
+              <div class="field">
+                <label for="edit_platform">Système à émuler</label>
+                <select id="edit_platform" name="platform" required>
+                  <option value="NES">NES</option>
+                  <option value="Game Boy">Game Boy</option>
+                  <option value="Game Boy Color">Game Boy Color</option>
+                  <option value="Super Nintendo">Super Nintendo</option>
+                  <option value="Nintendo 64">Nintendo 64</option>
+                  <option value="PlayStation 1">PlayStation 1</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="two-col">
+              <div class="field">
+                <label for="edit_rom_path">URL ou chemin de la ROM (ex: roms/mario64.z64 ou https://...)</label>
+                <input id="edit_rom_path" name="rom_path" required>
+              </div>
+              <div class="field">
+                <label for="edit_thumbnail_path">URL ou chemin de la miniature</label>
+                <input id="edit_thumbnail_path" name="thumbnail_path">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="edit_manual_url">Adresse URL du manuel (HTTP/HTTPS)</label>
+              <input id="edit_manual_url" name="manual_url" type="url" maxlength="2048" placeholder="https://...">
+            </div>
+
+            <div class="field">
+              <label>Tags du jeu (16 maximum)</label>
+              <div class="admin-tags-box" id="adminTagsBox"></div>
+            </div>
+
+            <div class="field">
+              <label for="edit_description_markdown">Description (Markdown simplifié)</label>
+              <textarea id="edit_description_markdown" name="description_markdown"></textarea>
+            </div>
+
+            <button class="btn" type="submit">Enregistrer les modifications</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="game-tab-panel" id="panel-play" role="tabpanel" aria-labelledby="tab-play" data-panel="play" hidden>
+        <div class="emulator-toolbar">
+          <div>
+            <p class="eyebrow">ZONE D’ÉMULATION</p>
+            <h2 id="playTitle">Jouer</h2>
+            <p class="muted">Le jeu reste chargé si tu changes d’onglet et se met automatiquement en pause si tu changes de fenêtre.</p>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+            <span id="gamepadStatus" class="gamepad-status" role="status">MANETTE : RECHERCHE…</span>
+            <span id="emulatorFocusStatus" class="focus-pill" role="status">FOCUS JEU : INACTIF</span>
+          </div>
+        </div>
+        <div class="emulator-frame" id="emulatorFrame" data-rom="" data-platform="" data-core="" data-title="">
+          <div id="emulatorHost"><div class="emulator-placeholder"><strong>Émulateur prêt à démarrer</strong><span>Ouvre l’onglet Jouer pour charger le moteur et la ROM.</span></div></div>
+        </div>
+        <div class="emulator-help"><strong>Manette &amp; clavier :</strong> quand le jeu est mis en avant, les flèches et la barre espace ne font plus défiler la page (la molette reste disponible). Le jeu passe automatiquement en pause si tu changes de fenêtre ou d’onglet.</div>
+        <div class="emulator-actions">
+          <button class="btn" type="button" id="muteEmulator" aria-pressed="false">Couper le son</button>
+          <button class="btn" type="button" id="fullscreenEmulator">Plein écran</button>
+          <span id="emulatorStatus" class="muted" role="status">En attente du lancement.</span>
+        </div>
+      </section>
+
+      <section class="panel rating-panel" id="rating">
+        <div class="rating-summary">
+          <div><p class="eyebrow">AVIS DE LA COMMUNAUTÉ</p><h2>Notation du jeu</h2></div>
+          <div class="rating-average">
+            <strong id="avgRatingValue">—</strong>
+            <span>/ 5 ★</span>
+            <small id="avgRatingCount">0 vote</small>
+          </div>
+        </div>
+
+        <div id="ratingInteractiveArea"></div>
+        <p class="muted rating-note">Une seule note par compte et par jeu. Tu peux la modifier à tout moment.</p>
+      </section>
+
+      <section class="game-tab-panel" id="panel-details" role="tabpanel" aria-labelledby="tab-details" data-panel="details" hidden>
+        <div class="details-grid">
+          <div class="details-card">
+            <p class="eyebrow">FICHE TECHNIQUE</p>
+            <h2 id="detailsTitle">—</h2>
+            <dl class="game-metadata">
+              <dt>Plateforme</dt><dd id="metaPlatform">—</dd>
+              <dt>Ajouté par</dt><dd id="metaCreator">—</dd>
+              <dt>Fichier ROM</dt><dd id="metaRom">—</dd>
+              <dt>Émulation</dt><dd id="metaCore">—</dd>
+            </dl>
+            <div id="detailsTagsSection" hidden>
+              <h3>Tags</h3>
+              <div class="game-tags" id="detailsTagsList"></div>
+            </div>
+          </div>
+          <div class="details-card">
+            <p class="eyebrow">TA COLLECTION</p>
+            <h2>Favoris</h2>
+            <div id="favoriteArea"></div>
+            <hr>
+            <p class="muted">N’héberge et n’utilise que des ROMs et manuels que tu as le droit de conserver et de distribuer. La nostalgie n’annule pas le droit d’auteur, hélas.</p>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+  <footer class="dynamic-footer">Nin-tage · Projet communautaire rétro · Respectez les droits d’auteur des jeux et manuels.</footer>
+</div>
+
+<script src="assets/js/api-client.js"></script>
+<script>
+(() => {
+  const gameId = parseInt(new URLSearchParams(location.search).get('id') || '0', 10);
+  const flashEl = document.getElementById('gameFlash');
+
+  const platformCores = {
+    'NES': 'nes',
+    'Game Boy': 'gb',
+    'Game Boy Color': 'gb',
+    'Super Nintendo': 'snes',
+    'Nintendo 64': 'n64',
+    'PlayStation 1': 'psx'
+  };
+
+  function showFlash(msg, type = 'success') {
+    flashEl.textContent = msg;
+    flashEl.className = `flash ${type}`;
+    flashEl.hidden = false;
+  }
+
+  if (!gameId) {
+    showFlash('Identifiant de jeu invalide.', 'error');
+    return;
+  }
+
+  function initStarPicker(initialVal) {
+    const picker = document.getElementById('starPicker');
+    const select = document.getElementById('rating-value');
+    const readout = document.getElementById('starReadout');
+    if (!picker || !select) return;
+
+    const units = [...picker.querySelectorAll('.star-unit')];
+    const buttons = [...picker.querySelectorAll('.star-half-btn')];
+
+    const paint = val => {
+      const num = parseFloat(val) || 0;
+      units.forEach(u => {
+        const idx = parseInt(u.dataset.star, 10);
+        const fill = u.querySelector('.star-fill');
+        if (num >= idx) fill.style.width = '100%';
+        else if (num >= idx - 0.5) fill.style.width = '50%';
+        else fill.style.width = '0%';
+      });
+      if (readout) readout.textContent = `${num.toFixed(1).replace('.', ',')} / 5 ★`;
+    };
+
+    select.value = Number(initialVal).toFixed(1);
+    select.style.display = 'none';
+    paint(select.value);
+
+    buttons.forEach(btn => {
+      const v = btn.dataset.value;
+      btn.addEventListener('mouseenter', () => paint(v));
+      btn.addEventListener('focus', () => paint(v));
+      btn.addEventListener('click', () => {
+        select.value = v;
+        paint(v);
+      });
+    });
+
+    picker.addEventListener('mouseleave', () => paint(select.value));
+    picker.addEventListener('focusout', e => {
+      if (!picker.contains(e.relatedTarget)) paint(select.value);
+    });
+  }
+
+  async function loadGame() {
+    try {
+      const data = await NintageAPI.get('game', { id: gameId });
+      const g = data.game;
+      const u = NintageAPI.getUser();
+      const core = platformCores[g.platform] || '';
+      const thumbUrl = NintageAPI.resolveMediaUrl(g.thumbnail_path);
+      const romUrl = NintageAPI.resolveMediaUrl(g.rom_path);
+      const manualUrl = g.manual_path ? NintageAPI.resolveMediaUrl(g.manual_path) : (g.manual_url || '');
+
+      document.title = `${g.title} · Nin-tage`;
+      document.getElementById('gameTitle').textContent = g.title;
+      document.getElementById('gamePlatformBadge').textContent = g.platform;
+      document.getElementById('playTitle').textContent = `Jouer à ${g.title}`;
+      document.getElementById('detailsTitle').textContent = g.title;
+
+      if (thumbUrl) {
+        const hThumb = document.getElementById('gameHeadingThumb');
+        hThumb.src = thumbUrl;
+        hThumb.alt = `Miniature de ${g.title}`;
+        hThumb.hidden = false;
+      }
+
+      document.getElementById('gameCoverCard').innerHTML = `
+        ${thumbUrl ? `<img src="${NintageAPI.escapeHtml(thumbUrl)}" alt="Miniature de ${NintageAPI.escapeHtml(g.title)}">` : '<div class="no-cover">PAS DE<br>MINIATURE</div>'}
+        <h2>${NintageAPI.escapeHtml(g.title)}</h2>
+        <p class="muted">${NintageAPI.escapeHtml(g.platform)}</p>
+      `;
+
+      document.getElementById('gameDescription').innerHTML = NintageAPI.renderMarkdown(g.description_markdown);
+
+      // Recommandations
+      const recContainer = document.getElementById('recommendationsList');
+      if (data.recommendations && data.recommendations.length) {
+        recContainer.innerHTML = `<div class="recommendation-list">${
+          data.recommendations.map(rec => {
+            const rThumb = NintageAPI.resolveMediaUrl(rec.thumbnail_path);
+            return `<a class="recommendation-item" href="game.html?id=${rec.id}">
+              ${rThumb ? `<img src="${NintageAPI.escapeHtml(rThumb)}" alt="">` : ''}
+              <span><strong>${NintageAPI.escapeHtml(rec.title)}</strong><small>${NintageAPI.escapeHtml(rec.platform)}</small></span>
+            </a>`;
+          }).join('')
+        }</div>`;
+      } else {
+        recContainer.innerHTML = '<p class="muted">Les recommandations apparaîtront quand la bibliothèque contiendra d’autres jeux.</p>';
+      }
+
+      // Manuel
+      const manualContainer = document.getElementById('manualContainer');
+      const manualExtBtn = document.getElementById('manualExternalBtn');
+      if (manualUrl) {
+        manualExtBtn.href = manualUrl;
+        manualExtBtn.hidden = false;
+        manualContainer.innerHTML = `
+          <iframe class="manual-viewer" src="${NintageAPI.escapeHtml(manualUrl)}#toolbar=1&navpanes=0&view=FitH" title="Manuel PDF de ${NintageAPI.escapeHtml(g.title)}" loading="lazy"></iframe>
+          <p class="muted manual-hint">Le PDF est intégré à cette page. Si le navigateur ne l’affiche pas, utilise le bouton « Ouvrir séparément ».</p>
+        `;
+      } else {
+        manualContainer.innerHTML = '<div class="empty-state"><strong>Aucun manuel disponible.</strong><span>L’administrateur peut ajouter un lien PDF depuis l’édition rapide.</span></div>';
+      }
+
+      // Configuration émulateur
+      const frame = document.getElementById('emulatorFrame');
+      frame.dataset.rom = romUrl;
+      frame.dataset.platform = g.platform;
+      frame.dataset.core = core;
+      frame.dataset.title = g.title;
+
+      // Notation
+      const avg = data.rating_stats?.average_rating;
+      const cnt = parseInt(data.rating_stats?.rating_count || '0', 10);
+      document.getElementById('avgRatingValue').textContent = avg !== null && avg !== undefined ? Number(avg).toFixed(1).replace('.', ',') : '—';
+      document.getElementById('avgRatingCount').textContent = `${cnt} vote${cnt > 1 ? 's' : ''}`;
+
+      const ratingArea = document.getElementById('ratingInteractiveArea');
+      if (!u) {
+        ratingArea.innerHTML = '<p>Tu dois être connecté à un compte pour noter un jeu. <a class="btn" href="login.html">Se connecter pour voter</a></p>';
+      } else if (u.role === 'limite') {
+        ratingArea.innerHTML = '<p class="muted">Ton compte est actuellement limité et ne peut pas envoyer de note.</p>';
+      } else {
+        const starsHtml = [1, 2, 3, 4, 5].map(star => {
+          const half = (star - 0.5).toFixed(1);
+          const full = (star * 1.0).toFixed(1);
+          return `
+            <div class="star-unit" data-star="${star}">
+              <span class="star-base" aria-hidden="true">☆</span>
+              <span class="star-fill" aria-hidden="true">★</span>
+              <button type="button" class="star-half-btn star-half-left" data-value="${half}" aria-label="${half.replace('.', ',')} étoile sur 5"></button>
+              <button type="button" class="star-half-btn star-half-right" data-value="${full}" aria-label="${full.replace('.', ',')} étoiles sur 5"></button>
+            </div>
+          `;
+        }).join('');
+
+        let optionsHtml = '';
+        for (let v = 0.5; v <= 5.0; v += 0.5) {
+          const valStr = v.toFixed(1);
+          optionsHtml += `<option value="${valStr}">${valStr.replace('.', ',')} étoile${v > 1 ? 's' : ''} ★</option>`;
+        }
+
+        const initialScore = data.user_rating !== null ? data.user_rating : 3.0;
+        ratingArea.innerHTML = `
+          <form class="rating-form" id="ratingForm">
+            <div class="star-picker-wrap">
+              <div class="star-picker" id="starPicker" role="group" aria-label="Choisir une note de 0,5 à 5 étoiles">
+                ${starsHtml}
+              </div>
+              <span class="star-readout" id="starReadout">${Number(initialScore).toFixed(1).replace('.', ',')} / 5 ★</span>
+            </div>
+            <select id="rating-value" name="rating" required>${optionsHtml}</select>
+            <button class="btn" type="submit">Publier / modifier l'avis</button>
+          </form>
+        `;
+        initStarPicker(initialScore);
+
+        document.getElementById('ratingForm').addEventListener('submit', async e => {
+          e.preventDefault();
+          try {
+            const chosen = document.getElementById('rating-value').value;
+            await NintageAPI.post('rate', { game_id: gameId, rating: chosen });
+            showFlash('Ta note a bien été enregistrée. Tu peux la modifier à tout moment.', 'success');
+            loadGame();
+          } catch (err) {
+            showFlash(err.message, 'error');
+          }
+        });
+      }
+
+      // Détails & favoris
+      document.getElementById('metaPlatform').textContent = g.platform;
+      document.getElementById('metaCreator').textContent = g.creator || 'Équipe Nin-tage';
+      document.getElementById('metaRom').textContent = g.rom_original_name || g.rom_path;
+      document.getElementById('metaCore').textContent = core ? `Moteur disponible : ${core}` : 'Plateforme non prise en charge.';
+
+      if (data.tags && data.tags.length) {
+        document.getElementById('detailsTagsSection').hidden = false;
+        document.getElementById('detailsTagsList').innerHTML = data.tags.map(t =>
+          `<a class="tag ${NintageAPI.tagClass(t.slug)}" href="index.html?tag=${encodeURIComponent(t.slug)}">${NintageAPI.escapeHtml(t.name)}</a>`
+        ).join('');
+      }
+
+      const favArea = document.getElementById('favoriteArea');
+      if (!u) {
+        favArea.innerHTML = '<p>Connecte-toi pour garder ce jeu dans tes favoris.</p><a class="btn" href="login.html">Connexion</a>';
+      } else {
+        favArea.innerHTML = `
+          <p>${data.is_favorite ? 'Ce jeu fait déjà partie de tes favoris.' : 'Garde ce jeu dans ta liste personnelle.'}</p>
+          <button class="btn" type="button" id="toggleFavoriteBtn">${data.is_favorite ? '★ Retirer des favoris' : '☆ Ajouter aux favoris'}</button>
+        `;
+        document.getElementById('toggleFavoriteBtn').addEventListener('click', async () => {
+          try {
+            const res = await NintageAPI.post('favorite', { game_id: gameId });
+            showFlash(res.favorited ? 'Ajouté aux favoris.' : 'Retiré des favoris.', 'success');
+            loadGame();
+          } catch (err) {
+            showFlash(err.message, 'error');
+          }
+        });
+      }
+
+      // Édition rapide Admin dans Manuel & Description
+      if (u && u.role === 'admin') {
+        const quickBox = document.getElementById('adminQuickEdit');
+        quickBox.hidden = false;
+        document.getElementById('edit_title').value = g.title;
+        document.getElementById('edit_platform').value = g.platform;
+        document.getElementById('edit_rom_path').value = g.rom_path || '';
+        document.getElementById('edit_thumbnail_path').value = g.thumbnail_path || '';
+        document.getElementById('edit_manual_url').value = g.manual_url || '';
+        document.getElementById('edit_description_markdown').value = g.description_markdown || '';
+
+        const assignedIds = new Set((data.tags || []).map(t => Number(t.id)));
+        document.getElementById('adminTagsBox').innerHTML = (data.all_tags || []).map(tag => `
+          <label class="admin-tag-option">
+            <input type="checkbox" name="tags[]" value="${tag.id}" ${assignedIds.has(Number(tag.id)) ? 'checked' : ''}>
+            <span>${NintageAPI.escapeHtml(tag.name)}</span>
+          </label>
+        `).join('');
+
+        const editForm = document.getElementById('adminQuickEditForm');
+        editForm.onsubmit = async e => {
+          e.preventDefault();
+          const checkedTags = [...editForm.querySelectorAll('input[name="tags[]"]:checked')].map(cb => Number(cb.value));
+          try {
+            await NintageAPI.post('admin_update_game', {
+              game_id: gameId,
+              title: document.getElementById('edit_title').value.trim(),
+              platform: document.getElementById('edit_platform').value,
+              rom_path: document.getElementById('edit_rom_path').value.trim(),
+              thumbnail_path: document.getElementById('edit_thumbnail_path').value.trim(),
+              manual_url: document.getElementById('edit_manual_url').value.trim(),
+              description_markdown: document.getElementById('edit_description_markdown').value,
+              tags: checkedTags
+            });
+            showFlash('Fiche du jeu mise à jour par l’administrateur.', 'success');
+            loadGame();
+          } catch (err) {
+            showFlash(err.message, 'error');
+          }
+        };
+      }
+    } catch (err) {
+      showFlash(err.message, 'error');
+    }
+  }
+
+  loadGame();
+})();
+</script>
+<script src="assets/js/game-tabs.js" defer></script>
+<script src="assets/js/gamepad-status.js" defer></script>
+<script src="assets/js/emulator.js" defer></script>
+</body>
+</html>
